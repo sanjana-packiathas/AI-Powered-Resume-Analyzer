@@ -1,0 +1,36 @@
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+job_skills = {
+    "Software Developer": ["python", "java", "sql", "git", "html", "css"],
+    "Data Analyst": ["python", "sql", "excel", "power bi", "statistics"],
+    "Cloud Engineer": ["aws", "linux", "docker", "networking"]
+}
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    found_skills = []
+    missing_skills = []
+
+    if request.method == "POST":
+        resume = request.form["resume"].lower()
+        role = request.form["role"]
+
+        required = job_skills[role]
+
+        for skill in required:
+            if skill in resume:
+                found_skills.append(skill)
+            else:
+                missing_skills.append(skill)
+
+    return render_template(
+        "index.html",
+        found=found_skills,
+        missing=missing_skills,
+        roles=job_skills.keys()
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True)
