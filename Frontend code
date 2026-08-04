@@ -1,30 +1,239 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>AI Resume Analyzer</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Resume Analyzer</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f7fb;
+    margin:0;
+}
+
+.container{
+    width:80%;
+    max-width:900px;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    color:#2c3e50;
+}
+
+textarea, select{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+input[type=file]{
+    margin:15px 0;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.progress{
+    width:100%;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+    margin:15px 0;
+}
+
+.progress-bar{
+    height:25px;
+    background:#28a745;
+    color:white;
+    text-align:center;
+    line-height:25px;
+}
+
+.badge{
+    display:inline-block;
+    background:#28a745;
+    color:white;
+    padding:6px 10px;
+    border-radius:20px;
+    margin:5px;
+}
+
+.missing{
+    background:#dc3545;
+}
+
+.card{
+    background:#f8f9fa;
+    padding:15px;
+    border-radius:10px;
+    margin-top:20px;
+}
+</style>
+
 </head>
+
 <body>
-    <h2>AI-Powered Resume Analyzer</h2>
 
-    <form method="post">
-        <textarea name="resume" rows="10" cols="50"
-        placeholder="Paste your resume here..."></textarea><br><br>
+<div class="container">
 
-        <select name="role">
-            {% for role in roles %}
-            <option value="{{ role }}">{{ role }}</option>
-            {% endfor %}
-        </select><br><br>
+<h2>🤖 AI Resume Analyzer</h2>
 
-        <button type="submit">Analyze</button>
-    </form>
+<form method="post" enctype="multipart/form-data">
 
-    {% if found %}
-    <h3>Skills Found</h3>
-    <p>{{ found }}</p>
+<label><b>Upload Resume</b></label>
+<input type="file" name="resume_file" accept=".pdf,.doc,.docx">
 
-    <h3>Missing Skills</h3>
-    <p>{{ missing }}</p>
-    {% endif %}
+<label><b>Or Paste Resume</b></label>
+
+<textarea
+name="resume"
+rows="10"
+placeholder="Paste your resume here..."></textarea>
+
+<label><b>Select Job Role</b></label>
+
+<select name="role">
+{% for role in roles %}
+<option value="{{ role }}">{{ role }}</option>
+{% endfor %}
+</select>
+
+<label><b>Paste Job Description (Optional)</b></label>
+
+<textarea
+name="job_description"
+rows="6"
+placeholder="Paste job description here..."></textarea>
+
+<br>
+
+<button type="submit">Analyze Resume</button>
+
+</form>
+
+{% if score %}
+
+<div class="card">
+
+<h3>Resume Match Score</h3>
+
+<div class="progress">
+<div class="progress-bar" style="width:{{ score }}%;">
+{{ score }}%
+</div>
+</div>
+
+</div>
+
+{% endif %}
+
+{% if found %}
+
+<div class="card">
+
+<h3>✅ Skills Found</h3>
+
+{% for skill in found %}
+<span class="badge">{{ skill }}</span>
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+{% if missing %}
+
+<div class="card">
+
+<h3>❌ Missing Skills</h3>
+
+{% for skill in missing %}
+<span class="badge missing">{{ skill }}</span>
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+{% if suggestions %}
+
+<div class="card">
+
+<h3>💡 AI Suggestions</h3>
+
+<ul>
+{% for tip in suggestions %}
+<li>{{ tip }}</li>
+{% endfor %}
+</ul>
+
+</div>
+
+{% endif %}
+
+{% if strengths %}
+
+<div class="card">
+
+<h3>⭐ Resume Strengths</h3>
+
+<ul>
+{% for item in strengths %}
+<li>{{ item }}</li>
+{% endfor %}
+</ul>
+
+</div>
+
+{% endif %}
+
+{% if weaknesses %}
+
+<div class="card">
+
+<h3>⚠ Areas to Improve</h3>
+
+<ul>
+{% for item in weaknesses %}
+<li>{{ item }}</li>
+{% endfor %}
+</ul>
+
+</div>
+
+{% endif %}
+
+{% if download %}
+
+<br>
+
+<a href="{{ download }}">
+<button>⬇ Download Report</button>
+</a>
+
+{% endif %}
+
+</div>
+
 </body>
 </html>
